@@ -116,13 +116,14 @@ class Answer:
 
 @contextlib.contextmanager
 def no_remote_code_prompt() -> Iterator[None]:
-    """Skip transformers' 15 s "run the custom code? [y/N]" prompt while loading.
+    """Skip transformers' "run the custom code? [y/N]" prompt while loading.
 
     The model's processor drops ``trust_remote_code`` before it calls
-    ``AutoTokenizer.from_pretrained``, so every load asks the question and waits
-    15 s (or blocks on a terminal). The tokenizer is a stock ``Qwen2Tokenizer``
-    and loads fine once the question times out. A zero timeout takes that same
-    path at once. The caller has already opted in with ``trust_remote_code=True``.
+    ``AutoTokenizer.from_pretrained``, so every load asks the question; in a
+    terminal it waits for an answer for up to 15 s. The tokenizer is a stock
+    ``Qwen2Tokenizer`` and loads the same once the question is declined or
+    times out; a zero timeout takes that path at once. The caller has already
+    opted in with ``trust_remote_code=True``.
     """
     try:
         from transformers import dynamic_module_utils as dmu
